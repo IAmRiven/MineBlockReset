@@ -1,0 +1,17 @@
+name: MineBlockReset
+version: ${version}
+main: me.iamriven.mineblockreset.MineBlockResetPlugin
+api-version: '1.21'
+author: IAmRiven
+softdepend:
+  - PlaceholderAPI
+  - WorldGuard
+commands:
+  mbr:
+    description: Comando principal de MineBlockReset
+    usage: /mbr help
+    permission: mineblockreset.admin
+permissions:
+  mineblockreset.admin:
+    description: Permite administrar minas
+    default: op
