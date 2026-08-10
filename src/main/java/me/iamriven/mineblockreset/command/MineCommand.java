@@ -29,10 +29,12 @@ public final class MineCommand implements CommandExecutor, TabCompleter {
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
 
+    private final me.iamriven.mineblockreset.MineBlockResetPlugin plugin;
     private final MineManager mineManager;
     private final MineEditMenu mineEditMenu;
 
-    public MineCommand(MineManager mineManager, MineEditMenu mineEditMenu) {
+    public MineCommand(me.iamriven.mineblockreset.MineBlockResetPlugin plugin, MineManager mineManager, MineEditMenu mineEditMenu) {
+        this.plugin = plugin;
         this.mineManager = mineManager;
         this.mineEditMenu = mineEditMenu;
     }
@@ -58,7 +60,9 @@ public final class MineCommand implements CommandExecutor, TabCompleter {
                 case "delete" -> handleDelete(player, args);
                 case "reset" -> handleReset(player, args);
                 case "setreset" -> handleSetReset(player, args);
+                case "setdisplayname" -> handleSetDisplayName(player, args);
                 case "setmaterials" -> handleSetMaterials(player, args);
+                case "reload" -> handleReload(player);
                 case "debug" -> handleDebug(player, args);
                 default -> sendHelp(player);
             }
@@ -104,6 +108,7 @@ public final class MineCommand implements CommandExecutor, TabCompleter {
 
         Mine mine = requireMine(args[1]);
         player.sendMessage(component("&bInformación de la mina &e" + mine.getName()));
+        player.sendMessage(component("&7Nombre visible: &f" + mine.getDisplayName()));
         player.sendMessage(component("&7Mundo: &f" + mine.getRegion().worldName()));
         player.sendMessage(component("&7Región WorldGuard: &f" + mine.getWorldGuardRegionId()));
         player.sendMessage(component("&7Esquina 1: &f" + mine.getRegion().minX() + ", " + mine.getRegion().minY() + ", " + mine.getRegion().minZ()));
@@ -172,6 +177,22 @@ public final class MineCommand implements CommandExecutor, TabCompleter {
         player.sendMessage(component("&aMateriales actualizados para &e" + mine.getName() + "&a con pesos iguales."));
     }
 
+    private void handleSetDisplayName(Player player, String[] args) {
+        if (args.length < 3) {
+            throw new IllegalArgumentException("Uso: /mbr setdisplayname <mina> <nombre visible>");
+        }
+
+        Mine mine = requireMine(args[1]);
+        String displayName = String.join(" ", Arrays.copyOfRange(args, 2, args.length)).trim();
+        mineManager.updateDisplayName(mine, displayName);
+        player.sendMessage(component("&aNombre visible actualizado para &e" + mine.getName() + "&a: &f" + mine.getDisplayName()));
+    }
+
+    private void handleReload(Player player) {
+        plugin.reloadPlugin();
+        player.sendMessage(component("&aMineBlockReset recargado correctamente."));
+    }
+
     private void handleDebug(Player player, String[] args) {
         if (args.length < 2 || (!args[1].equalsIgnoreCase("on") && !args[1].equalsIgnoreCase("off"))) {
             throw new IllegalArgumentException("Uso: /mbr debug <on|off>");
@@ -223,7 +244,9 @@ public final class MineCommand implements CommandExecutor, TabCompleter {
         player.sendMessage(component("&f/mbr info <mina> &7- Muestra la configuración de la mina"));
         player.sendMessage(component("&f/mbr reset <mina> &7- Fuerza el reseteo ahora"));
         player.sendMessage(component("&f/mbr setreset <mina> <segundos> &7- Cambia el intervalo de reset"));
+        player.sendMessage(component("&f/mbr setdisplayname <mina> <nombre> &7- Cambia el nombre visible del broadcast"));
         player.sendMessage(component("&f/mbr setmaterials <mina> <m1,m2,...> &7- Cambia los bloques aleatorios"));
+        player.sendMessage(component("&f/mbr reload &7- Recarga la configuración y las minas"));
         player.sendMessage(component("&f/mbr delete <mina> &7- Elimina una mina"));
         player.sendMessage(component("&f/mbr debug <on|off> &7- Registra en consola por qué se permite o bloquea una rotura"));
         player.sendMessage(component("&fPlaceholderAPI: &7%mineblockreset_current_time% &f| &7%mineblockreset_time_<mina>%"));
@@ -240,10 +263,10 @@ public final class MineCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return filter(List.of("help", "create", "edit", "list", "info", "delete", "reset", "setreset", "setmaterials"), args[0]);
+            return filter(List.of("help", "create", "edit", "list", "info", "delete", "reset", "setreset", "setdisplayname", "setmaterials", "reload", "debug"), args[0]);
         }
 
-        if (args.length == 2 && Arrays.asList("info", "edit", "delete", "reset", "setreset", "setmaterials").contains(args[0].toLowerCase(Locale.ROOT))) {
+        if (args.length == 2 && Arrays.asList("info", "edit", "delete", "reset", "setreset", "setdisplayname", "setmaterials").contains(args[0].toLowerCase(Locale.ROOT))) {
             return filter(mineManager.getMines().stream().map(Mine::getName).toList(), args[1]);
         }
 

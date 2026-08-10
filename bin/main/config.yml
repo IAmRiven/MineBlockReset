@@ -1,3 +1,5 @@
 messages:
   prefix: '&8[&6&lKC&8] &f'
+  mine-reset-broadcast-enabled: true
+  mine-reset-broadcast: '&aLa mina &e{mine} &ase ha reiniciado. &7Bloques regenerados: &f{blocks}'
 debug: false

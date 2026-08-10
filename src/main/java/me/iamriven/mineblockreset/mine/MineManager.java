@@ -62,6 +62,7 @@ public final class MineManager {
             }
 
             String world = section.getString("world");
+            String displayName = section.getString("display-name", mineName);
             String worldGuardRegionId = section.getString("worldguard-region");
             if (world == null) {
                 continue;
@@ -99,7 +100,7 @@ public final class MineManager {
                 candidateBlocks = scanCandidateBlocks(cuboid);
             }
 
-            Mine mine = new Mine(mineName, worldGuardRegionId == null ? "" : worldGuardRegionId, cuboid, candidateBlocks, materialWeights, Math.max(1L, section.getLong("reset-seconds", 60L)));
+            Mine mine = new Mine(mineName, displayName, worldGuardRegionId == null ? "" : worldGuardRegionId, cuboid, candidateBlocks, materialWeights, Math.max(1L, section.getLong("reset-seconds", 60L)));
             mines.put(normalize(mineName), mine);
             scheduleReset(mine);
         }
@@ -173,7 +174,7 @@ public final class MineManager {
             throw new IllegalArgumentException("No se encontraron bloques válidos dentro de la región");
         }
 
-        Mine mine = new Mine(name, worldGuardRegionId, cuboid, candidateBlocks, Map.of(), Math.max(1L, resetSeconds));
+        Mine mine = new Mine(name, name, worldGuardRegionId, cuboid, candidateBlocks, Map.of(), Math.max(1L, resetSeconds));
         mines.put(normalized, mine);
         scheduleReset(mine);
         save();
@@ -199,6 +200,14 @@ public final class MineManager {
     public void updateReset(Mine mine, long resetSeconds) {
         mine.setResetIntervalSeconds(Math.max(1L, resetSeconds));
         scheduleReset(mine);
+        save();
+    }
+
+    public void updateDisplayName(Mine mine, String displayName) {
+        if (displayName == null || displayName.isBlank()) {
+            throw new IllegalArgumentException("El nombre visible no puede estar vacío");
+        }
+        mine.setDisplayName(displayName);
         save();
     }
 
@@ -296,6 +305,10 @@ public final class MineManager {
             block.setType(selectedMaterial, false);
             changed++;
         }
+
+        if (changed > 0 && plugin.isMineResetBroadcastEnabled()) {
+            Bukkit.broadcast(plugin.getMineResetBroadcastMessage(mine.getDisplayName(), changed));
+        }
         return changed;
     }
 
@@ -321,6 +334,7 @@ public final class MineManager {
         for (Mine mine : mines.values()) {
             String base = "mines." + mine.getName();
             configuration.set(base + ".world", mine.getRegion().worldName());
+            configuration.set(base + ".display-name", mine.getDisplayName());
             configuration.set(base + ".worldguard-region", mine.getWorldGuardRegionId());
             configuration.set(base + ".minX", mine.getRegion().minX());
             configuration.set(base + ".minY", mine.getRegion().minY());

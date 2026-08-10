@@ -6,10 +6,14 @@ import me.iamriven.mineblockreset.listener.MineBlockListener;
 import me.iamriven.mineblockreset.menu.MineEditMenu;
 import me.iamriven.mineblockreset.mine.MineManager;
 import me.iamriven.mineblockreset.placeholder.MinePlaceholderExpansion;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class MineBlockResetPlugin extends JavaPlugin {
+
+    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
 
     private MineManager mineManager;
     private MinePlaceholderExpansion placeholderExpansion;
@@ -31,7 +35,7 @@ public final class MineBlockResetPlugin extends JavaPlugin {
             throw new IllegalStateException("No se pudo registrar el comando /mbr");
         }
 
-        MineCommand mineCommand = new MineCommand(mineManager, mineEditMenu);
+        MineCommand mineCommand = new MineCommand(this, mineManager, mineEditMenu);
         command.setExecutor(mineCommand);
         command.setTabCompleter(mineCommand);
 
@@ -77,5 +81,25 @@ public final class MineBlockResetPlugin extends JavaPlugin {
     public void setDebugEnabled(boolean enabled) {
         getConfig().set("debug", enabled);
         saveConfig();
+    }
+
+    public boolean isMineResetBroadcastEnabled() {
+        return getConfig().getBoolean("messages.mine-reset-broadcast-enabled", true);
+    }
+
+    public Component getMineResetBroadcastMessage(String mineName, int blocks) {
+        String message = getConfig().getString("messages.mine-reset-broadcast", "&aLa mina &e{mine} &ase ha reiniciado. &7Bloques regenerados: &f{blocks}");
+        return LEGACY.deserialize(message
+                .replace("{mine}", mineName)
+                .replace("{blocks}", String.valueOf(blocks)));
+    }
+
+    public void reloadPlugin() {
+        reloadConfig();
+        if (mineManager != null) {
+            mineManager.shutdown();
+            mineManager = new MineManager(this);
+            mineManager.load();
+        }
     }
 }

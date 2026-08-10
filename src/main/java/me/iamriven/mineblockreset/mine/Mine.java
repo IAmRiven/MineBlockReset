@@ -14,6 +14,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class Mine {
 
     private final String name;
+    private String displayName;
     private final String worldGuardRegionId;
     private final Cuboid region;
     private final Map<BlockPosition, Material> candidateBlocks;
@@ -21,8 +22,9 @@ public final class Mine {
     private long resetIntervalSeconds;
     private long nextResetEpochSecond;
 
-    public Mine(String name, String worldGuardRegionId, Cuboid region, Map<BlockPosition, Material> candidateBlocks, Map<Material, Integer> materialWeights, long resetIntervalSeconds) {
+    public Mine(String name, String displayName, String worldGuardRegionId, Cuboid region, Map<BlockPosition, Material> candidateBlocks, Map<Material, Integer> materialWeights, long resetIntervalSeconds) {
         this.name = name;
+        this.displayName = (displayName == null || displayName.isBlank()) ? name : displayName;
         this.worldGuardRegionId = worldGuardRegionId;
         this.region = region;
         this.candidateBlocks = new LinkedHashMap<>(candidateBlocks);
@@ -34,6 +36,14 @@ public final class Mine {
 
     public String getName() {
         return name;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = (displayName == null || displayName.isBlank()) ? name : displayName;
     }
 
     public String getWorldGuardRegionId() {
