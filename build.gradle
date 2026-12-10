@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'me.iamriven'
-version = '0.5'
+version = '26.8.2'
 
 repositories {
     mavenCentral()

@@ -63,6 +63,7 @@ public final class MineCommand implements CommandExecutor, TabCompleter {
                 case "setdisplayname" -> handleSetDisplayName(player, args);
                 case "setmaterials" -> handleSetMaterials(player, args);
                 case "reload" -> handleReload(player);
+                case "broadcast" -> handleBroadcast(player, args);
                 case "debug" -> handleDebug(player, args);
                 default -> sendHelp(player);
             }
@@ -193,6 +194,16 @@ public final class MineCommand implements CommandExecutor, TabCompleter {
         player.sendMessage(component("&aMineBlockReset recargado correctamente."));
     }
 
+    private void handleBroadcast(Player player, String[] args) {
+        if (args.length < 2 || (!args[1].equalsIgnoreCase("on") && !args[1].equalsIgnoreCase("off"))) {
+            throw new IllegalArgumentException("Uso: /mbr broadcast <on|off>");
+        }
+
+        boolean enabled = args[1].equalsIgnoreCase("on");
+        plugin.setMineResetBroadcastEnabled(enabled);
+        player.sendMessage(component("&aBroadcast de reset " + (enabled ? "activado" : "desactivado") + "."));
+    }
+
     private void handleDebug(Player player, String[] args) {
         if (args.length < 2 || (!args[1].equalsIgnoreCase("on") && !args[1].equalsIgnoreCase("off"))) {
             throw new IllegalArgumentException("Uso: /mbr debug <on|off>");
@@ -247,6 +258,7 @@ public final class MineCommand implements CommandExecutor, TabCompleter {
         player.sendMessage(component("&f/mbr setdisplayname <mina> <nombre> &7- Cambia el nombre visible del broadcast"));
         player.sendMessage(component("&f/mbr setmaterials <mina> <m1,m2,...> &7- Cambia los bloques aleatorios"));
         player.sendMessage(component("&f/mbr reload &7- Recarga la configuración y las minas"));
+        player.sendMessage(component("&f/mbr broadcast <on|off> &7- Activa o desactiva el aviso global de reset"));
         player.sendMessage(component("&f/mbr delete <mina> &7- Elimina una mina"));
         player.sendMessage(component("&f/mbr debug <on|off> &7- Registra en consola por qué se permite o bloquea una rotura"));
         player.sendMessage(component("&fPlaceholderAPI: &7%mineblockreset_current_time% &f| &7%mineblockreset_time_<mina>%"));
@@ -263,7 +275,11 @@ public final class MineCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return filter(List.of("help", "create", "edit", "list", "info", "delete", "reset", "setreset", "setdisplayname", "setmaterials", "reload", "debug"), args[0]);
+            return filter(List.of("help", "create", "edit", "list", "info", "delete", "reset", "setreset", "setdisplayname", "setmaterials", "reload", "broadcast", "debug"), args[0]);
+        }
+
+        if (args.length == 2 && (args[0].equalsIgnoreCase("broadcast") || args[0].equalsIgnoreCase("debug"))) {
+            return filter(List.of("on", "off"), args[1]);
         }
 
         if (args.length == 2 && Arrays.asList("info", "edit", "delete", "reset", "setreset", "setdisplayname", "setmaterials").contains(args[0].toLowerCase(Locale.ROOT))) {

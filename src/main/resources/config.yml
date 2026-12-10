@@ -1,5 +1,8 @@
 messages:
   prefix: '&8[&6&lKC&8] &f'
+  # Activa o desactiva el mensaje global cuando una mina se resetea.
+  # También puede cambiarse en el servidor con /mbr broadcast <on|off>.
   mine-reset-broadcast-enabled: true
+  # Variables disponibles: {mine} y {blocks}.
   mine-reset-broadcast: '&aLa mina &e{mine} &ase ha reiniciado. &7Bloques regenerados: &f{blocks}'
 debug: false

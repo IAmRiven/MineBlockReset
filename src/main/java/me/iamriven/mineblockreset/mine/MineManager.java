@@ -279,6 +279,10 @@ public final class MineManager {
     }
 
     public int resetMine(Mine mine) {
+        return resetMine(mine, false);
+    }
+
+    public int resetMine(Mine mine, boolean scheduledReset) {
         World world = Bukkit.getWorld(mine.getRegion().worldName());
         if (world == null) {
             plugin.getLogger().warning("No se pudo resetear la mina '" + mine.getName() + "' porque el mundo no está cargado.");
@@ -306,7 +310,7 @@ public final class MineManager {
             changed++;
         }
 
-        if (changed > 0 && plugin.isMineResetBroadcastEnabled()) {
+        if ((scheduledReset || changed > 0) && plugin.isMineResetBroadcastEnabled()) {
             Bukkit.broadcast(plugin.getMineResetBroadcastMessage(mine.getDisplayName(), changed));
         }
         return changed;
@@ -322,7 +326,7 @@ public final class MineManager {
         long ticks = Math.max(20L, mine.getResetIntervalSeconds() * 20L);
         mine.setNextResetEpochSecond(Instant.now().plusSeconds(mine.getResetIntervalSeconds()).getEpochSecond());
         BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            resetMine(mine);
+            resetMine(mine, true);
             mine.setNextResetEpochSecond(Instant.now().plusSeconds(mine.getResetIntervalSeconds()).getEpochSecond());
         }, ticks, ticks);
         resetTasks.put(normalized, task);

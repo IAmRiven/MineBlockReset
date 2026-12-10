@@ -87,6 +87,11 @@ public final class MineBlockResetPlugin extends JavaPlugin {
         return getConfig().getBoolean("messages.mine-reset-broadcast-enabled", true);
     }
 
+    public void setMineResetBroadcastEnabled(boolean enabled) {
+        getConfig().set("messages.mine-reset-broadcast-enabled", enabled);
+        saveConfig();
+    }
+
     public Component getMineResetBroadcastMessage(String mineName, int blocks) {
         String message = getConfig().getString("messages.mine-reset-broadcast", "&aLa mina &e{mine} &ase ha reiniciado. &7Bloques regenerados: &f{blocks}");
         return LEGACY.deserialize(message
@@ -98,7 +103,6 @@ public final class MineBlockResetPlugin extends JavaPlugin {
         reloadConfig();
         if (mineManager != null) {
             mineManager.shutdown();
-            mineManager = new MineManager(this);
             mineManager.load();
         }
     }
